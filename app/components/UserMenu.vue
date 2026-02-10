@@ -11,14 +11,14 @@ async function handleLogout() {
     :items="[
       [
         {
-          label: 'Profile',
+          label: 'Profil',
           icon: 'i-lucide-user',
           disabled: true,
         },
       ],
       [
         {
-          label: 'Sign Out',
+          label: 'Çıkış Yap',
           icon: 'i-lucide-log-out',
           onSelect: handleLogout,
         },

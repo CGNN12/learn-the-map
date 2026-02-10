@@ -5,6 +5,7 @@ interface Stats {
   discoveredContinents: number;
   totalContinents: number;
   continents: string[];
+  continentsWithProgress: string[];
 }
 
 const props = defineProps<{
@@ -24,14 +25,25 @@ const progressPercentage = computed(() => {
   );
 });
 
+// Continent data now uses Turkish names (matching what the API returns)
 const continentData = [
-  { name: "Africa", icon: "🌍", count: 54 },
-  { name: "Asia", icon: "🌏", count: 49 },
-  { name: "Europe", icon: "🌍", count: 45 },
-  { name: "North America", icon: "🌎", count: 23 },
-  { name: "South America", icon: "🌎", count: 12 },
-  { name: "Oceania", icon: "🌏", count: 14 },
+  { name: "Afrika", icon: "🌍", count: 54 },
+  { name: "Asya", icon: "🌏", count: 49 },
+  { name: "Avrupa", icon: "🌍", count: 45 },
+  { name: "Kuzey Amerika", icon: "🌎", count: 23 },
+  { name: "Güney Amerika", icon: "🌎", count: 12 },
+  { name: "Okyanusya", icon: "🌏", count: 14 },
 ];
+
+// A continent is "fully discovered" (all countries discovered)
+function isFullyDiscovered(continentName: string): boolean {
+  return props.stats.continents.includes(continentName);
+}
+
+// A continent has at least one country discovered (started)
+function hasProgress(continentName: string): boolean {
+  return props.stats.continentsWithProgress?.includes(continentName) ?? false;
+}
 </script>
 
 <template>
@@ -51,8 +63,8 @@ const continentData = [
             <UIcon name="i-lucide-trophy" class="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 class="font-semibold text-slate-800">Your Progress</h3>
-            <p class="text-xs text-slate-500">Keep exploring!</p>
+            <h3 class="font-semibold text-slate-800">İlerlemeniz</h3>
+            <p class="text-xs text-slate-500">Keşfetmeye devam!</p>
           </div>
         </div>
 
@@ -79,18 +91,18 @@ const continentData = [
             <div class="text-2xl font-bold text-slate-800">
               {{ stats.discoveredCount }}
             </div>
-            <div class="text-xs text-slate-500">Countries</div>
+            <div class="text-xs text-slate-500">Ülke</div>
             <div class="text-xs text-slate-400">
-              of {{ stats.totalCountries }}
+              / {{ stats.totalCountries }}
             </div>
           </div>
           <div class="bg-slate-50 rounded-xl p-3 text-center">
             <div class="text-2xl font-bold text-slate-800">
               {{ stats.discoveredContinents }}
             </div>
-            <div class="text-xs text-slate-500">Continents</div>
+            <div class="text-xs text-slate-500">Kıta</div>
             <div class="text-xs text-slate-400">
-              of {{ stats.totalContinents }}
+              / {{ stats.totalContinents }}
             </div>
           </div>
         </div>
@@ -102,7 +114,7 @@ const continentData = [
       >
         <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
           <UIcon name="i-lucide-compass" class="w-5 h-5 text-emerald-500" />
-          Daily Discovery
+          Günlük Keşif
         </h3>
 
         <UButton
@@ -120,20 +132,20 @@ const continentData = [
         >
           <template v-if="!canDiscover && countdown">
             <UIcon name="i-lucide-clock" class="w-5 h-5 mr-2" />
-            Next in {{ countdown }}
+            Sonraki: {{ countdown }}
           </template>
-          <template v-else-if="discovering"> Discovering... </template>
+          <template v-else-if="discovering"> Keşfediliyor... </template>
           <template v-else>
             <UIcon name="i-lucide-sparkles" class="w-5 h-5 mr-2" />
-            Discover Country
+            Ülke Keşfet
           </template>
         </UButton>
 
         <p class="text-xs text-slate-500 text-center mt-3">
           <template v-if="canDiscover">
-            Click to reveal a new random country!
+            Rastgele yeni bir ülke keşfetmek için tıkla!
           </template>
-          <template v-else> Come back tomorrow for more discoveries </template>
+          <template v-else> Daha fazla keşif için yarın gel </template>
         </p>
       </div>
 
@@ -143,8 +155,11 @@ const continentData = [
       >
         <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
           <UIcon name="i-lucide-globe" class="w-5 h-5 text-teal-500" />
-          Continents
+          Kıtalar
         </h3>
+        <p class="text-xs text-slate-400 mb-3">
+          Tüm ülkeler keşfedilince kıta tamamlanır
+        </p>
 
         <div class="space-y-2">
           <div
@@ -152,9 +167,11 @@ const continentData = [
             :key="continent.name"
             class="flex items-center justify-between p-2 rounded-lg transition-colors"
             :class="
-              stats.continents.includes(continent.name)
+              isFullyDiscovered(continent.name)
                 ? 'bg-emerald-50 border border-emerald-200'
-                : 'bg-slate-50'
+                : hasProgress(continent.name)
+                  ? 'bg-amber-50 border border-amber-200'
+                  : 'bg-slate-50'
             "
           >
             <div class="flex items-center gap-2">
@@ -162,19 +179,29 @@ const continentData = [
               <span
                 class="text-sm"
                 :class="
-                  stats.continents.includes(continent.name)
+                  isFullyDiscovered(continent.name)
                     ? 'text-emerald-600 font-medium'
-                    : 'text-slate-500'
+                    : hasProgress(continent.name)
+                      ? 'text-amber-600 font-medium'
+                      : 'text-slate-500'
                 "
               >
                 {{ continent.name }}
               </span>
             </div>
+            <!-- Fully discovered → green check -->
             <UIcon
-              v-if="stats.continents.includes(continent.name)"
+              v-if="isFullyDiscovered(continent.name)"
               name="i-lucide-check-circle"
               class="w-4 h-4 text-emerald-500"
             />
+            <!-- In progress → amber half-circle -->
+            <UIcon
+              v-else-if="hasProgress(continent.name)"
+              name="i-lucide-clock"
+              class="w-4 h-4 text-amber-400"
+            />
+            <!-- Not started → gray circle -->
             <UIcon
               v-else
               name="i-lucide-circle"
@@ -190,7 +217,7 @@ const continentData = [
       >
         <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
           <UIcon name="i-lucide-lightbulb" class="w-5 h-5 text-amber-500" />
-          Discovery Tips
+          Keşif İpuçları
         </h3>
 
         <div class="space-y-3 text-sm text-slate-600">
@@ -199,14 +226,14 @@ const continentData = [
               name="i-lucide-sparkles"
               class="w-4 h-4 text-amber-500 mt-0.5"
             />
-            <p>Discover one country per day</p>
+            <p>Günde bir ülke keşfet</p>
           </div>
           <div class="flex items-start gap-2">
             <UIcon
               name="i-lucide-mouse-pointer-click"
               class="w-4 h-4 text-amber-500 mt-0.5"
             />
-            <p>Click on discovered countries to learn more</p>
+            <p>Keşfedilen ülkelere tıklayarak daha fazla bilgi edin</p>
           </div>
           <div class="flex items-start gap-2">
             <UIcon
@@ -214,8 +241,8 @@ const continentData = [
               class="w-4 h-4 text-amber-500 mt-0.5"
             />
             <p>
-              Explore all {{ stats.totalCountries }} countries to complete your
-              journey
+              Yolculuğunu tamamlamak için tüm
+              {{ stats.totalCountries }} ülkeyi keşfet
             </p>
           </div>
         </div>

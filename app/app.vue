@@ -1,14 +1,13 @@
 <script setup lang="ts">
 const { authenticated, isAdmin, loading, fetchUser } = useAuth();
 
-// Fetch user on app load
 onMounted(() => {
   fetchUser();
 });
 
-const title = "Learn The Map";
+const title = "Haritayı Öğren";
 const description =
-  "Discover the world one country at a time. A gamified geography learning application where you reveal a new random country every day.";
+  "Her gün bir ülke keşfet. Dünyayı oyunlaştırılmış bir coğrafya öğrenme uygulamasıyla tanı.";
 
 useHead({
   meta: [{ name: "viewport", content: "width=device-width, initial-scale=1" }],
@@ -22,7 +21,7 @@ useHead({
     },
   ],
   htmlAttrs: {
-    lang: "en",
+    lang: "tr",
   },
 });
 
@@ -53,20 +52,18 @@ useSeoMeta({
             <span
               class="font-bold text-xl bg-linear-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent"
             >
-              Learn The Map
+              Haritayı Öğren
             </span>
           </NuxtLink>
         </template>
 
         <template #right>
           <div v-if="!loading" class="flex items-center gap-3">
-            <UColorModeButton />
-
             <template v-if="authenticated">
               <NuxtLink to="/">
                 <UButton color="neutral" variant="ghost">
                   <UIcon name="i-lucide-map" class="w-4 h-4 mr-2" />
-                  Map
+                  Harita
                 </UButton>
               </NuxtLink>
 
@@ -74,7 +71,7 @@ useSeoMeta({
               <NuxtLink v-if="isAdmin" to="/admin">
                 <UButton color="warning" variant="soft">
                   <UIcon name="i-lucide-shield" class="w-4 h-4 mr-2" />
-                  Admin
+                  Yönetici
                 </UButton>
               </NuxtLink>
 
@@ -83,14 +80,14 @@ useSeoMeta({
 
             <template v-else>
               <NuxtLink to="/login">
-                <UButton variant="ghost" color="neutral">Sign In</UButton>
+                <UButton variant="ghost" color="neutral">Giriş Yap</UButton>
               </NuxtLink>
               <NuxtLink to="/register">
                 <UButton
                   color="primary"
                   class="bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400"
                 >
-                  Get Started
+                  Başla
                 </UButton>
               </NuxtLink>
             </template>
@@ -109,20 +106,18 @@ useSeoMeta({
       <UFooter class="border-t border-slate-200/80 bg-white/50">
         <template #left>
           <p class="text-sm text-slate-500">
-            © {{ new Date().getFullYear() }} Learn The Map • Built with
+            © {{ new Date().getFullYear() }} Haritayı Öğren • Nuxt ile
             <UIcon
               name="i-lucide-heart"
               class="w-3 h-3 inline text-red-400 mx-1"
             />
-            using Nuxt
+            yapıldı
           </p>
         </template>
 
         <template #right>
           <div class="flex items-center gap-4">
-            <span class="text-xs text-slate-400"
-              >195 Countries to Discover</span
-            >
+            <span class="text-xs text-slate-400">Keşfedilecek 195 Ülke</span>
           </div>
         </template>
       </UFooter>

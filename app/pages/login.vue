@@ -64,9 +64,11 @@ async function handleSubmit() {
         <h1
           class="mt-4 text-3xl font-bold bg-linear-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent"
         >
-          Welcome Back
+          Tekrar Hoş Geldiniz
         </h1>
-        <p class="mt-2 text-slate-500">Sign in to continue your exploration</p>
+        <p class="mt-2 text-slate-500">
+          Keşfinize devam etmek için giriş yapın
+        </p>
       </div>
 
       <!-- Login Card -->
@@ -74,11 +76,11 @@ async function handleSubmit() {
         class="bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl p-8 shadow-xl"
       >
         <form class="space-y-5" @submit.prevent="handleSubmit">
-          <UFormField label="Email" name="email">
+          <UFormField label="E-posta" name="email">
             <UInput
               v-model="form.email"
               type="email"
-              placeholder="you@example.com"
+              placeholder="ornek@email.com"
               size="lg"
               icon="i-lucide-mail"
               required
@@ -86,7 +88,7 @@ async function handleSubmit() {
             />
           </UFormField>
 
-          <UFormField label="Password" name="password">
+          <UFormField label="Şifre" name="password">
             <UInput
               v-model="form.password"
               type="password"
@@ -106,18 +108,18 @@ async function handleSubmit() {
             class="bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 shadow-lg shadow-emerald-500/30"
           >
             <UIcon name="i-lucide-log-in" class="w-5 h-5 mr-2" />
-            Sign In
+            Giriş Yap
           </UButton>
         </form>
 
         <div class="mt-6 text-center">
           <p class="text-slate-500 text-sm">
-            Don't have an account?
+            Hesabınız yok mu?
             <NuxtLink
               to="/register"
               class="text-emerald-500 hover:text-emerald-400 font-medium ml-1"
             >
-              Sign up
+              Kayıt Ol
             </NuxtLink>
           </p>
         </div>
@@ -130,7 +132,7 @@ async function handleSubmit() {
           class="text-slate-500 hover:text-slate-600 text-sm inline-flex items-center gap-1"
         >
           <UIcon name="i-lucide-arrow-left" class="w-4 h-4" />
-          Back to home
+          Ana Sayfaya Dön
         </NuxtLink>
       </div>
     </div>

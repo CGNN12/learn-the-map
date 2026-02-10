@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import {
   getCountryByCode,
   getDiscoveredContinents,
+  getContinentsWithProgress,
   TOTAL_COUNTRIES,
   TOTAL_CONTINENTS,
 } from "../../data/countries";
@@ -53,6 +54,8 @@ export default defineEventHandler(async (event) => {
     );
   }
 
+  const continentsWithProgress = getContinentsWithProgress(discoveredCodes);
+
   return {
     discoveries: discoveredCountries,
     stats: {
@@ -61,6 +64,7 @@ export default defineEventHandler(async (event) => {
       discoveredContinents: discoveredContinents.length,
       totalContinents: TOTAL_CONTINENTS - 1, // Exclude Antarctica
       continents: discoveredContinents,
+      continentsWithProgress,
     },
     canDiscover,
     nextDiscoveryAt,

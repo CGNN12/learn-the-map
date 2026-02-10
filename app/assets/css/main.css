@@ -37,30 +37,6 @@
   background: #94a3b8;
 }
 
-/* Leaflet fixes */
-.leaflet-pane {
-  z-index: 1 !important;
-}
-
-.leaflet-top,
-.leaflet-bottom {
-  z-index: 500 !important;
-}
-
-/* Remove blue outlines from paths */
-.leaflet-interactive:focus {
-  outline: none !important;
-}
-
-path.leaflet-interactive:focus {
-  outline: none !important;
-}
-
-.leaflet-container path {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* Animation utilities */
 @keyframes fade-in {
   from {
@@ -104,4 +80,9 @@ path.leaflet-interactive:focus {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+/* SVG Map styles */
+.country-path {
+  transition: all 0.2s ease;
 }

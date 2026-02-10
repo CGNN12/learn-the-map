@@ -12,7 +12,7 @@ interface Country {
   discoveredAt?: Date;
 }
 
-defineProps<{
+const props = defineProps<{
   country: Country | null;
 }>();
 
@@ -20,21 +20,35 @@ const emit = defineEmits<{
   close: [];
 }>();
 
+const flagError = ref(false);
+
+// Reset flag error when country changes
+watch(
+  () => props.country,
+  () => {
+    flagError.value = false;
+  },
+);
+
 function formatNumber(num: number): string {
   if (num >= 1000000000) {
-    return (num / 1000000000).toFixed(1) + "B";
+    return (num / 1000000000).toFixed(1) + " Milyar";
   }
   if (num >= 1000000) {
-    return (num / 1000000).toFixed(1) + "M";
+    return (num / 1000000).toFixed(1) + " Milyon";
   }
   if (num >= 1000) {
-    return (num / 1000).toFixed(1) + "K";
+    return new Intl.NumberFormat("tr-TR").format(num);
   }
   return num.toString();
 }
 
 function formatArea(area: number): string {
-  return new Intl.NumberFormat().format(area) + " km²";
+  return new Intl.NumberFormat("tr-TR").format(area) + " km²";
+}
+
+function getFlagUrl(code: string): string {
+  return `https://flagcdn.com/w640/${code.toLowerCase()}.png`;
 }
 </script>
 
@@ -61,12 +75,29 @@ function formatArea(area: number): string {
 
         <!-- Content -->
         <div class="p-6 space-y-6">
+          <!-- Flag Image (large, prominent) -->
+          <div class="bg-slate-50 rounded-xl p-4 flex justify-center">
+            <img
+              v-if="!flagError"
+              :src="getFlagUrl(country.code)"
+              :alt="`${country.name} bayrağı`"
+              class="h-32 rounded-lg shadow-md border border-slate-200 object-contain"
+              @error="flagError = true"
+            />
+            <div
+              v-else
+              class="h-32 w-48 rounded-lg bg-slate-200 flex items-center justify-center text-slate-400"
+            >
+              <UIcon name="i-lucide-image-off" class="w-8 h-8" />
+            </div>
+          </div>
+
           <!-- Quick Facts Grid -->
           <div class="grid grid-cols-2 gap-4">
             <div class="bg-slate-50 rounded-xl p-4">
               <div class="flex items-center gap-2 text-slate-500 text-sm mb-1">
                 <UIcon name="i-lucide-building-2" class="w-4 h-4" />
-                Capital
+                Başkent
               </div>
               <div class="text-slate-800 font-semibold">
                 {{ country.capital }}
@@ -76,7 +107,7 @@ function formatArea(area: number): string {
             <div class="bg-slate-50 rounded-xl p-4">
               <div class="flex items-center gap-2 text-slate-500 text-sm mb-1">
                 <UIcon name="i-lucide-coins" class="w-4 h-4" />
-                Currency
+                Para Birimi
               </div>
               <div class="text-slate-800 font-semibold">
                 {{ country.currency }}
@@ -86,7 +117,7 @@ function formatArea(area: number): string {
             <div class="bg-slate-50 rounded-xl p-4">
               <div class="flex items-center gap-2 text-slate-500 text-sm mb-1">
                 <UIcon name="i-lucide-users" class="w-4 h-4" />
-                Population
+                Nüfus
               </div>
               <div class="text-slate-800 font-semibold">
                 {{ formatNumber(country.population) }}
@@ -96,7 +127,7 @@ function formatArea(area: number): string {
             <div class="bg-slate-50 rounded-xl p-4">
               <div class="flex items-center gap-2 text-slate-500 text-sm mb-1">
                 <UIcon name="i-lucide-maximize" class="w-4 h-4" />
-                Area
+                Yüz Ölçümü
               </div>
               <div class="text-slate-800 font-semibold">
                 {{ formatArea(country.area) }}
@@ -108,7 +139,7 @@ function formatArea(area: number): string {
           <div class="bg-slate-50 rounded-xl p-4">
             <div class="flex items-center gap-2 text-slate-500 text-sm mb-3">
               <UIcon name="i-lucide-languages" class="w-4 h-4" />
-              Official Languages
+              Resmi Diller
             </div>
             <div class="flex flex-wrap gap-2">
               <span
@@ -136,10 +167,10 @@ function formatArea(area: number): string {
                 />
               </div>
               <div>
-                <div class="text-amber-700 font-medium">Discovered</div>
+                <div class="text-amber-700 font-medium">Keşif Tarihi</div>
                 <div class="text-slate-600 text-sm">
                   {{
-                    new Date(country.discoveredAt).toLocaleDateString("en-US", {
+                    new Date(country.discoveredAt).toLocaleDateString("tr-TR", {
                       weekday: "long",
                       year: "numeric",
                       month: "long",
@@ -158,7 +189,7 @@ function formatArea(area: number): string {
             color="neutral"
             @click="emit('close')"
           >
-            Close
+            Kapat
           </UButton>
         </div>
       </div>

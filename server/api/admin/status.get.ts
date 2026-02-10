@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import {
   getCountryByCode,
   getDiscoveredContinents,
+  getContinentsWithProgress,
   TOTAL_COUNTRIES,
   TOTAL_CONTINENTS,
 } from "../../data/countries";
@@ -38,6 +39,8 @@ export default defineEventHandler(async (event) => {
   );
   const discoveredContinents = getDiscoveredContinents(discoveredCodes);
 
+  const continentsWithProgress = getContinentsWithProgress(discoveredCodes);
+
   return {
     isAdmin: true,
     discoveries: discoveredCountries,
@@ -47,6 +50,7 @@ export default defineEventHandler(async (event) => {
       discoveredContinents: discoveredContinents.length,
       totalContinents: TOTAL_CONTINENTS - 1,
       continents: discoveredContinents,
+      continentsWithProgress,
     },
     // Admin always can discover
     canDiscover: true,

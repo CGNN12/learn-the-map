@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import {
   getRandomUndiscoveredCountry,
   getDiscoveredContinents,
+  getContinentsWithProgress,
   TOTAL_COUNTRIES,
   TOTAL_CONTINENTS,
 } from "../../data/countries";
@@ -42,6 +43,9 @@ export default defineEventHandler(async (event) => {
   // Get updated stats
   const updatedDiscoveredCodes = [...discoveredCodes, newCountry.code];
   const discoveredContinents = getDiscoveredContinents(updatedDiscoveredCodes);
+  const continentsWithProgress = getContinentsWithProgress(
+    updatedDiscoveredCodes,
+  );
 
   return {
     success: true,
@@ -55,6 +59,7 @@ export default defineEventHandler(async (event) => {
       discoveredContinents: discoveredContinents.length,
       totalContinents: TOTAL_CONTINENTS - 1,
       continents: discoveredContinents,
+      continentsWithProgress,
     },
     // Admin has no cooldown, can discover immediately
     nextDiscoveryAt: null,

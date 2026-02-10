@@ -1,12 +1,12 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ["@nuxt/eslint", "@nuxt/ui", "@nuxthub/core", "@nuxtjs/leaflet"],
+  modules: ["@nuxt/eslint", "@nuxt/ui", "@nuxthub/core"],
 
   devtools: {
     enabled: true,
   },
 
-  css: ["leaflet/dist/leaflet.css", "~/assets/css/main.css"],
+  css: ["~/assets/css/main.css"],
 
   routeRules: {
     "/": { prerender: false },
@@ -27,10 +27,5 @@ export default defineNuxtConfig({
         braceStyle: "1tbs",
       },
     },
-  },
-
-  // Leaflet should not be server-side rendered
-  leaflet: {
-    markerCluster: false,
   },
 });

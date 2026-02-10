@@ -17,6 +17,7 @@ interface Stats {
   discoveredContinents: number;
   totalContinents: number;
   continents: string[];
+  continentsWithProgress: string[];
 }
 
 interface DiscoveryState {
@@ -30,6 +31,12 @@ interface DiscoveryState {
   isAdminMode: boolean;
 }
 
+interface PendingDiscovery {
+  country: Country;
+  stats: Stats;
+  nextDiscoveryAt: string | null;
+}
+
 export function useDiscoveries() {
   const state = useState<DiscoveryState>("discoveries", () => ({
     discoveries: [],
@@ -39,6 +46,7 @@ export function useDiscoveries() {
       discoveredContinents: 0,
       totalContinents: 6,
       continents: [],
+      continentsWithProgress: [],
     },
     canDiscover: true,
     nextDiscoveryAt: null,
@@ -50,6 +58,9 @@ export function useDiscoveries() {
 
   const { isAdmin } = useAuth();
   const toast = useToast();
+
+  // Pending discovery data (not yet applied to UI)
+  const pendingDiscoveryData = ref<PendingDiscovery | null>(null);
 
   // Countdown timer
   const countdown = ref("");
@@ -94,7 +105,6 @@ export function useDiscoveries() {
   async function fetchDiscoveries() {
     state.value.loading = true;
     try {
-      // Check admin status first
       if (isAdmin.value) {
         const adminData = await $fetch<{
           isAdmin: boolean;
@@ -108,13 +118,12 @@ export function useDiscoveries() {
           state.value.isAdminMode = true;
           state.value.discoveries = adminData.discoveries;
           state.value.stats = adminData.stats;
-          state.value.canDiscover = true; // Admin always can discover
+          state.value.canDiscover = true;
           state.value.nextDiscoveryAt = null;
           return;
         }
       }
 
-      // Regular user fetch
       const data = await $fetch<{
         discoveries: Country[];
         stats: Stats;
@@ -134,7 +143,7 @@ export function useDiscoveries() {
         startCountdown();
       }
     } catch {
-      // Handle error silently - user likely not authenticated
+      // Handle error silently
     } finally {
       state.value.loading = false;
     }
@@ -145,7 +154,6 @@ export function useDiscoveries() {
 
     state.value.discovering = true;
     try {
-      // Use admin endpoint if in admin mode
       const endpoint = state.value.isAdminMode
         ? "/api/admin/discover"
         : "/api/discoveries/discover";
@@ -157,11 +165,16 @@ export function useDiscoveries() {
         nextDiscoveryAt: string | null;
       }>(endpoint, { method: "POST" });
 
-      state.value.discoveries.push(data.country);
-      state.value.stats = data.stats;
+      // Store pending data — don't apply to UI yet
+      pendingDiscoveryData.value = {
+        country: data.country,
+        stats: data.stats,
+        nextDiscoveryAt: data.nextDiscoveryAt,
+      };
+
       state.value.lastDiscoveredCountry = data.country;
 
-      // Admin has no cooldown
+      // Handle cooldown immediately so button is disabled
       if (state.value.isAdminMode) {
         state.value.canDiscover = true;
         state.value.nextDiscoveryAt = null;
@@ -175,25 +188,21 @@ export function useDiscoveries() {
         }
       }
 
-      toast.add({
-        title: `🎉 ${data.country.flag} ${data.country.name} Discovered!`,
-        description: `Capital: ${data.country.capital}`,
-        color: "success",
-      });
+      // No toast notification — go straight to animation
 
       return data.country;
     } catch (error: unknown) {
       const err = error as { statusCode?: number; data?: { message?: string } };
       if (err.statusCode === 429) {
         toast.add({
-          title: "Cooldown Active",
-          description: "Please wait before discovering another country",
+          title: "Bekleme Süresi Aktif",
+          description: "Başka bir ülke keşfetmeden önce lütfen bekleyin",
           color: "warning",
         });
       } else {
         toast.add({
-          title: "Discovery Failed",
-          description: err.data?.message || "Could not discover country",
+          title: "Keşif Başarısız",
+          description: err.data?.message || "Ülke keşfedilemedi",
           color: "error",
         });
       }
@@ -201,6 +210,17 @@ export function useDiscoveries() {
     } finally {
       state.value.discovering = false;
     }
+  }
+
+  // Apply pending discovery to UI (called after zoom animation)
+  function confirmDiscovery() {
+    if (!pendingDiscoveryData.value) return;
+    const { country, stats } = pendingDiscoveryData.value;
+    if (!state.value.discoveries.find((c) => c.code === country.code)) {
+      state.value.discoveries.push(country);
+    }
+    state.value.stats = stats;
+    pendingDiscoveryData.value = null;
   }
 
   async function resetDiscoveries() {
@@ -216,20 +236,21 @@ export function useDiscoveries() {
         discoveredContinents: 0,
         totalContinents: 6,
         continents: [],
+        continentsWithProgress: [],
       };
       state.value.lastDiscoveredCountry = null;
 
       toast.add({
-        title: "Discoveries Reset",
-        description: "All your discoveries have been cleared",
+        title: "Keşifler Sıfırlandı",
+        description: "Tüm keşifleriniz temizlendi",
         color: "neutral",
       });
 
       return true;
     } catch {
       toast.add({
-        title: "Reset Failed",
-        description: "Could not reset discoveries",
+        title: "Sıfırlama Başarısız",
+        description: "Keşifler sıfırlanamadı",
         color: "error",
       });
       return false;
@@ -256,6 +277,7 @@ export function useDiscoveries() {
     countdown,
     fetchDiscoveries,
     discoverCountry,
+    confirmDiscovery,
     resetDiscoveries,
     clearLastDiscovered,
   };

@@ -33,13 +33,13 @@ async function handleSubmit() {
 
   // Validate passwords match
   if (form.password !== form.confirmPassword) {
-    error.value = "Passwords do not match";
+    error.value = "Şifreler eşleşmiyor";
     return;
   }
 
   // Validate password length
   if (form.password.length < 8) {
-    error.value = "Password must be at least 8 characters";
+    error.value = "Şifre en az 8 karakter olmalıdır";
     return;
   }
 
@@ -80,11 +80,9 @@ async function handleSubmit() {
         <h1
           class="mt-4 text-3xl font-bold bg-linear-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent"
         >
-          Start Your Journey
+          Yolculuğuna Başla
         </h1>
-        <p class="mt-2 text-slate-500">
-          Create an account to explore the world
-        </p>
+        <p class="mt-2 text-slate-500">Dünyayı keşfetmek için hesap oluştur</p>
       </div>
 
       <!-- Register Card -->
@@ -101,11 +99,11 @@ async function handleSubmit() {
             {{ error }}
           </div>
 
-          <UFormField label="Email" name="email">
+          <UFormField label="E-posta" name="email">
             <UInput
               v-model="form.email"
               type="email"
-              placeholder="you@example.com"
+              placeholder="ornek@email.com"
               size="lg"
               icon="i-lucide-mail"
               required
@@ -113,11 +111,11 @@ async function handleSubmit() {
             />
           </UFormField>
 
-          <UFormField label="Password" name="password">
+          <UFormField label="Şifre" name="password">
             <UInput
               v-model="form.password"
               type="password"
-              placeholder="At least 8 characters"
+              placeholder="En az 8 karakter"
               size="lg"
               icon="i-lucide-lock"
               required
@@ -125,7 +123,7 @@ async function handleSubmit() {
             />
           </UFormField>
 
-          <UFormField label="Confirm Password" name="confirmPassword">
+          <UFormField label="Şifre Tekrar" name="confirmPassword">
             <UInput
               v-model="form.confirmPassword"
               type="password"
@@ -145,18 +143,18 @@ async function handleSubmit() {
             class="bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 shadow-lg shadow-emerald-500/30"
           >
             <UIcon name="i-lucide-rocket" class="w-5 h-5 mr-2" />
-            Create Account
+            Hesap Oluştur
           </UButton>
         </form>
 
         <div class="mt-6 text-center">
           <p class="text-slate-500 text-sm">
-            Already have an account?
+            Zaten bir hesabınız var mı?
             <NuxtLink
               to="/login"
               class="text-emerald-500 hover:text-emerald-400 font-medium ml-1"
             >
-              Sign in
+              Giriş Yap
             </NuxtLink>
           </p>
         </div>
@@ -169,7 +167,7 @@ async function handleSubmit() {
           class="text-slate-500 hover:text-slate-600 text-sm inline-flex items-center gap-1"
         >
           <UIcon name="i-lucide-arrow-left" class="w-4 h-4" />
-          Back to home
+          Ana Sayfaya Dön
         </NuxtLink>
       </div>
     </div>
