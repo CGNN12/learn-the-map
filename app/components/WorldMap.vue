@@ -785,7 +785,7 @@ defineExpose({
       <div class="space-y-2">
         <div class="flex items-center gap-2">
           <div
-            class="w-4 h-4 rounded bg-gradient-to-br from-emerald-400 to-emerald-600"
+            class="w-4 h-4 rounded bg-linear-to-br from-emerald-400 to-emerald-600"
           />
           <span class="text-sm text-slate-600">Keşfedildi</span>
         </div>
